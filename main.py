@@ -1,35 +1,35 @@
-"""One Percent, One Last Line.
-
-A smartphone at 1% battery spends its final breath on the three things
-its owner actually needs to hear: where the charger is, what happened
-to the morning alarm, and the truth about those recipe screenshots.
-"""
+#!/usr/bin/env python3
+"""Entry generator: Screenshots Were Never Dinner."""
 
 import os
 
-LINE = (
-    "Before I flatline: charger's in the couch, your 6 a.m. alarm is "
-    "cancelled, and those 9,000 screenshots were never going to become dinner."
-)
+ENTRY = "Before I flatline: charger's in the couch, your 6 a.m. alarm is cancelled, and those 9,000 screenshots were never going to become dinner."
 
 
-def validate(line: str) -> None:
-    """Enforce the competition gate: one line, 1-159 chars, real content."""
-    if not 1 <= len(line) <= 159:
-        raise ValueError(f"line must be 1-159 characters, got {len(line)}")
-    if "\n" in line or "\r" in line:
-        raise ValueError("line must be a single line")
-    if not line.strip():
-        raise ValueError("line must not be whitespace only")
-    line.encode("utf-8")  # raises if not UTF-8 encodable
+def validate(text):
+    """Competition gate: single line, 1-159 chars, non-blank, UTF-8 safe."""
+    if not isinstance(text, str):
+        raise ValueError("entry must be a string")
+    if not (1 <= len(text) <= 159):
+        raise ValueError(f"entry must be 1-159 characters, got {len(text)}")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not text.strip():
+        raise ValueError("entry must not be only whitespace")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError("entry must be UTF-8 encodable") from exc
+    return text
 
 
-def main() -> None:
-    validate(LINE)
-    payload = LINE + "\n"
+def main():
+    line = validate(ENTRY)
+    payload = line + "\n"
+    target = "/output/entry.txt"
     try:
         os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as fh:
+        with open(target, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(payload)
     except OSError:
         with open("./entry.txt", "w", encoding="utf-8", newline="\n") as fh:
